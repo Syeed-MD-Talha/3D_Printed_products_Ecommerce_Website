@@ -1,7 +1,9 @@
+mod auth;
+mod error;
 mod products;
 mod users;
 
-use axum::{routing::get, Router};
+use axum::{Router, routing::get};
 use sqlx::PgPool;
 
 #[tokio::main]
@@ -22,6 +24,7 @@ async fn main() {
 
     let app = Router::new()
         .route("/", get(home))
+        .merge(auth::routes(pool.clone()))
         .merge(products::routes(pool.clone()))
         .merge(users::routes(pool.clone()));
 
@@ -40,9 +43,7 @@ async fn main() {
     let addr = listener.local_addr().expect("Failed to get local address");
     println!("Server running on http://{addr}");
 
-    axum::serve(listener, app)
-        .await
-        .unwrap();
+    axum::serve(listener, app).await.unwrap();
 }
 
 async fn home() -> &'static str {
