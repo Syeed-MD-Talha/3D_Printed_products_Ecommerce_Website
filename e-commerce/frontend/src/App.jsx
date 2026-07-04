@@ -6,6 +6,7 @@ import AdminLayout from "./components/AdminLayout";
 import Alert from "./components/Alert";
 import HomePage from "./pages/HomePage";
 import ProductsPage from "./pages/ProductsPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
 import StudioPage from "./pages/StudioPage";
 import ArchivePage from "./pages/ArchivePage";
 import LoginPage from "./pages/LoginPage";
@@ -18,18 +19,35 @@ import AdminInventoryPage from "./pages/AdminInventoryPage";
 import AdminCustomersPage from "./pages/AdminCustomersPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
+function AdminRoute({ sessionLoading, isAdmin, onLogout, children }) {
+  if (sessionLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-drafting-grid">
+        <p className="font-body text-body-md text-on-surface-variant">Loading...</p>
+      </div>
+    );
+  }
+  if (!isAdmin) {
+    return <Navigate to="/login" replace />;
+  }
+  return <AdminLayout onLogout={onLogout}>{children}</AdminLayout>;
+}
+
 function App() {
   const [session, setSession] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   const loadSession = async () => {
+    setSessionLoading(true);
     try {
       const me = await request("/auth/me");
       setSession(me);
     } catch {
       setSession(null);
     }
+    setSessionLoading(false);
   };
 
   useEffect(() => {
@@ -70,6 +88,14 @@ function App() {
           element={
             <Layout session={session} onLogout={logout}>
               <ProductsPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="/products/:id"
+          element={
+            <Layout session={session} onLogout={logout}>
+              <ProductDetailPage />
             </Layout>
           }
         />
@@ -134,49 +160,33 @@ function App() {
         <Route
           path="/admin"
           element={
-            isAdmin ? (
-              <AdminLayout onLogout={logout}>
-                <AdminDashboardPage />
-              </AdminLayout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
+            <AdminRoute sessionLoading={sessionLoading} isAdmin={isAdmin} onLogout={logout}>
+              <AdminDashboardPage />
+            </AdminRoute>
           }
         />
         <Route
           path="/admin/orders"
           element={
-            isAdmin ? (
-              <AdminLayout onLogout={logout}>
-                <AdminOrdersPage />
-              </AdminLayout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
+            <AdminRoute sessionLoading={sessionLoading} isAdmin={isAdmin} onLogout={logout}>
+              <AdminOrdersPage />
+            </AdminRoute>
           }
         />
         <Route
           path="/admin/inventory"
           element={
-            isAdmin ? (
-              <AdminLayout onLogout={logout}>
-                <AdminInventoryPage setNotice={setNotice} setError={setError} />
-              </AdminLayout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
+            <AdminRoute sessionLoading={sessionLoading} isAdmin={isAdmin} onLogout={logout}>
+              <AdminInventoryPage setNotice={setNotice} setError={setError} />
+            </AdminRoute>
           }
         />
         <Route
           path="/admin/customers"
           element={
-            isAdmin ? (
-              <AdminLayout onLogout={logout}>
-                <AdminCustomersPage setNotice={setNotice} setError={setError} />
-              </AdminLayout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
+            <AdminRoute sessionLoading={sessionLoading} isAdmin={isAdmin} onLogout={logout}>
+              <AdminCustomersPage setNotice={setNotice} setError={setError} />
+            </AdminRoute>
           }
         />
 

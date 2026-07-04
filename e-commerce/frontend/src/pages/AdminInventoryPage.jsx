@@ -13,6 +13,8 @@ export default function AdminInventoryPage({ setNotice, setError }) {
     image_url: "",
   });
   const [imageDataUrl, setImageDataUrl] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [editImage, setEditImage] = useState(null);
 
   const loadProducts = () => {
     setLoading(true);
@@ -47,6 +49,19 @@ export default function AdminInventoryPage({ setNotice, setError }) {
     }
   };
 
+  const handleEditImageUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await readImageFile(file);
+      setEditImage(dataUrl);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      event.target.value = "";
+    }
+  };
+
   const submitCreate = async (event) => {
     event.preventDefault();
     setError("");
@@ -66,6 +81,46 @@ export default function AdminInventoryPage({ setNotice, setError }) {
       setCreating({ name: "", price: "", description: "", image_url: "" });
       setImageDataUrl(null);
       setNotice("Product created.");
+      loadProducts();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const startEdit = (product) => {
+    setEditing({
+      id: product.id,
+      name: product.name,
+      price: String(product.price),
+      description: product.description,
+      image_url: product.image_url,
+    });
+    setEditImage(null);
+  };
+
+  const cancelEdit = () => {
+    setEditing(null);
+    setEditImage(null);
+  };
+
+  const submitEdit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+
+    try {
+      const image_url = editImage || editing.image_url;
+      await request(`/products/${editing.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          name: editing.name,
+          price: Number(editing.price),
+          description: editing.description,
+          image_url,
+        }),
+      });
+      setNotice("Product updated.");
+      cancelEdit();
       loadProducts();
     } catch (err) {
       setError(err.message);
@@ -173,18 +228,109 @@ export default function AdminInventoryPage({ setNotice, setError }) {
                   <p className="font-label-sm text-label-sm text-on-surface-variant tracking-widest mb-4">
                     ${Number(product.price).toFixed(2)}
                   </p>
-                  <button
-                    onClick={() => deleteProduct(product.id)}
-                    className="font-label-sm text-label-sm text-error hover:underline uppercase tracking-widest"
-                  >
-                    Delete
-                  </button>
+                  <p className="font-body text-body-md text-on-surface-variant mb-4 line-clamp-2">
+                    {product.description}
+                  </p>
+                  <div className="flex gap-4">
+                    <button
+                      onClick={() => startEdit(product)}
+                      className="font-label-sm text-label-sm text-primary hover:underline uppercase tracking-widest"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => deleteProduct(product.id)}
+                      className="font-label-sm text-label-sm text-error hover:underline uppercase tracking-widest"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}
           </div>
         )}
       </section>
+
+      {editing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-2xl bg-surface border border-primary p-8 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="font-display text-headline-sm text-primary">Edit Product</h2>
+              <button
+                onClick={cancelEdit}
+                className="text-on-surface-variant hover:text-primary transition-colors"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <form onSubmit={submitEdit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <input
+                value={editing.name}
+                onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+                placeholder="Product name"
+                className="input-border-only"
+                required
+              />
+              <input
+                type="number"
+                step="0.01"
+                value={editing.price}
+                onChange={(e) => setEditing({ ...editing, price: e.target.value })}
+                placeholder="Price"
+                className="input-border-only"
+                required
+              />
+              <input
+                value={editing.description}
+                onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                placeholder="Description / material"
+                className="input-border-only md:col-span-2"
+              />
+              <div className="md:col-span-2">
+                <label className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest block mb-2">
+                  Image
+                </label>
+                <div className="flex items-start gap-4 mb-2">
+                  <img
+                    src={editImage || editing.image_url || PLACEHOLDER_IMAGE}
+                    alt="Current"
+                    className="w-32 h-32 object-cover border border-outline"
+                  />
+                  <div className="flex flex-col gap-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleEditImageUpload}
+                    />
+                    {editImage && (
+                      <button
+                        type="button"
+                        onClick={() => setEditImage(null)}
+                        className="font-label-sm text-label-sm text-secondary underline"
+                      >
+                        Revert to current image
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="md:col-span-2 flex gap-4">
+                <button type="submit" className="btn-primary">
+                  Save Changes
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelEdit}
+                  className="btn-outline"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

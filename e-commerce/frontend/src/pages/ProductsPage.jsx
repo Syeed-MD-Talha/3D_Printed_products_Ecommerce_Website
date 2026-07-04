@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { request } from "../api";
 
 const PLACEHOLDER_IMAGE = "https://placehold.co/600x800?text=Product";
@@ -94,28 +95,30 @@ export default function ProductsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {sorted.map((product) => (
-              <article key={product.id} className="group cursor-pointer">
-                <div className="relative aspect-[3/4] mb-4 border border-outline bg-surface-container-low overflow-hidden">
-                  <img
-                    src={product.image_url || PLACEHOLDER_IMAGE}
-                    alt={product.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h3 className="font-display text-headline-sm text-primary mb-1 group-hover:text-secondary transition-colors">
-                      {product.name}
-                    </h3>
-                    <p className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">
-                      {product.description || "Limited Edition"}
+              <Link key={product.id} to={`/products/${product.id}`} className="group cursor-pointer block">
+                <article>
+                  <div className="relative aspect-[3/4] mb-4 border border-outline bg-surface-container-low overflow-hidden">
+                    <img
+                      src={product.image_url || PLACEHOLDER_IMAGE}
+                      alt={product.name}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="font-display text-headline-sm text-primary mb-1 group-hover:text-secondary transition-colors">
+                        {product.name}
+                      </h3>
+                      <p className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">
+                        {product.description || "Limited Edition"}
+                      </p>
+                    </div>
+                    <p className="font-body text-body-md text-primary">
+                      ${Number(product.price).toFixed(2)}
                     </p>
                   </div>
-                  <p className="font-body text-body-md text-primary">
-                    ${Number(product.price).toFixed(2)}
-                  </p>
-                </div>
-              </article>
+                </article>
+              </Link>
             ))}
           </div>
         )}

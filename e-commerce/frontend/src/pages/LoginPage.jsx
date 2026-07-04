@@ -12,14 +12,14 @@ export default function LoginPage({ onSessionChange, setNotice, setError }) {
     setNotice("");
 
     try {
-      await request("/auth/login", {
+      const result = await request("/auth/login", {
         method: "POST",
         body: JSON.stringify(form),
       });
       setForm({ email: "", password: "" });
       setNotice("Welcome back.");
       await onSessionChange();
-      navigate("/");
+      navigate(result?.user?.role === "admin" ? "/admin" : "/");
     } catch (err) {
       setError(err.message);
     }

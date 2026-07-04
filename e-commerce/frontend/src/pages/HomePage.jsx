@@ -63,26 +63,29 @@ export default function HomePage() {
         <div className="w-full overflow-x-auto no-scrollbar pl-margin-mobile md:pl-margin-desktop pr-margin-desktop pb-8">
           <div className="flex gap-gutter w-max">
             {products.map((product) => (
-              <article
+              <Link
                 key={product.id}
-                className="w-[300px] md:w-[450px] border border-outline bg-surface shrink-0 group cursor-pointer relative"
+                to={`/products/${product.id}`}
+                className="w-[300px] md:w-[450px] border border-outline bg-surface shrink-0 group cursor-pointer relative block"
               >
-                <div className="h-[400px] md:h-[500px] relative overflow-hidden bg-surface-container-low border-b border-outline">
-                  <img
-                    src={product.image_url || PLACEHOLDER_IMAGE}
-                    alt={product.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-6">
-                  <h3 className="font-display text-headline-sm text-primary mb-2">
-                    {product.name}
-                  </h3>
-                  <p className="font-label-sm text-label-sm text-on-surface-variant tracking-widest">
-                    ${Number(product.price).toFixed(2)}
-                  </p>
-                </div>
-              </article>
+                <article>
+                  <div className="h-[400px] md:h-[500px] relative overflow-hidden bg-surface-container-low border-b border-outline">
+                    <img
+                      src={product.image_url || PLACEHOLDER_IMAGE}
+                      alt={product.name}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-6">
+                    <h3 className="font-display text-headline-sm text-primary mb-2">
+                      {product.name}
+                    </h3>
+                    <p className="font-label-sm text-label-sm text-on-surface-variant tracking-widest">
+                      ${Number(product.price).toFixed(2)}
+                    </p>
+                  </div>
+                </article>
+              </Link>
             ))}
           </div>
         </div>

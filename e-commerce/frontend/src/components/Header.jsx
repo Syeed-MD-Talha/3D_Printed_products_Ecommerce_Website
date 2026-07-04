@@ -38,12 +38,33 @@ export default function Header({ session, onLogout }) {
               </Link>
             );
           })}
+          {session?.role === "admin" && (
+            <Link
+              to="/admin"
+              className={
+                "font-label-lg text-label-lg pb-1 transition-colors duration-300 " +
+                (location.pathname.startsWith("/admin")
+                  ? "text-secondary border-b border-secondary"
+                  : "text-secondary hover:text-primary")
+              }
+            >
+              Admin
+            </Link>
+          )}
         </div>
 
         <div className="flex gap-4 items-center text-primary">
           <Link to="/cart" className="hover:text-secondary transition-colors">
             <span className="material-symbols-outlined">shopping_bag</span>
           </Link>
+          {session?.role === "admin" && (
+            <Link
+              to="/admin"
+              className="font-label-sm text-label-sm text-secondary uppercase tracking-widest hover:text-primary transition-colors md:hidden"
+            >
+              Admin
+            </Link>
+          )}
           {session ? (
             <div className="flex items-center gap-3">
               <Link
