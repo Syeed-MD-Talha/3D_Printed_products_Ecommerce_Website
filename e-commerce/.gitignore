@@ -1,1 +1,37 @@
+# Rust / Cargo build artifacts
 /target
+**/*.rs.bk
+
+# Cargo.lock for libraries; for a binary application you typically commit it.
+# Uncomment the next line only if this crate is meant to be consumed as a library.
+# Cargo.lock
+
+# Node / Vite frontend dependencies and builds
+frontend/node_modules
+frontend/dist
+frontend/.vite
+
+# Build / coverage output
+coverage
+*.log
+*.tmp
+
+# Environment variables / secrets
+.env
+.env.local
+.env.*.local
+
+# Uploaded user-generated files (images, documents, etc.)
+uploads/*
+!uploads/.gitkeep
+
+# IDE / editor configs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

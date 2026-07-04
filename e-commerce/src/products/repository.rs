@@ -3,10 +3,12 @@ use crate::products::{dto::CreateProductInput, dto::UpdateProductInput, model::P
 use sqlx::{PgPool, Row};
 
 pub async fn list_products(pool: &PgPool) -> AppResult<Vec<Product>> {
-    let rows = sqlx::query("SELECT id, name, price, description FROM products ORDER BY id")
-        .fetch_all(pool)
-        .await
-        .map_err(|_| AppError::internal("Failed to load products from the database"))?;
+    let rows = sqlx::query(
+        "SELECT id, name, price, description, image_url FROM products ORDER BY id",
+    )
+    .fetch_all(pool)
+    .await
+    .map_err(|_| AppError::internal("Failed to load products from the database"))?;
 
     Ok(rows
         .into_iter()
@@ -15,17 +17,19 @@ pub async fn list_products(pool: &PgPool) -> AppResult<Vec<Product>> {
             name: row.get("name"),
             price: row.get("price"),
             description: row.get("description"),
+            image_url: row.get("image_url"),
         })
         .collect())
 }
 
 pub async fn create_product(pool: &PgPool, payload: CreateProductInput) -> AppResult<Product> {
     let row = sqlx::query(
-        "INSERT INTO products (name, price, description) VALUES ($1, $2, $3) RETURNING id, name, price, description",
+        "INSERT INTO products (name, price, description, image_url) VALUES ($1, $2, $3, $4) RETURNING id, name, price, description, image_url",
     )
     .bind(&payload.name)
     .bind(payload.price)
     .bind(&payload.description)
+    .bind(&payload.image_url)
     .fetch_one(pool)
     .await
     .map_err(|_| AppError::internal("Failed to create product in the database"))?;
@@ -35,21 +39,25 @@ pub async fn create_product(pool: &PgPool, payload: CreateProductInput) -> AppRe
         name: row.get("name"),
         price: row.get("price"),
         description: row.get("description"),
+        image_url: row.get("image_url"),
     })
 }
 
 pub async fn get_product(pool: &PgPool, id: i32) -> AppResult<Option<Product>> {
-    let row = sqlx::query("SELECT id, name, price, description FROM products WHERE id = $1")
-        .bind(id)
-        .fetch_optional(pool)
-        .await
-        .map_err(|_| AppError::internal("Failed to fetch product from the database"))?;
+    let row = sqlx::query(
+        "SELECT id, name, price, description, image_url FROM products WHERE id = $1",
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await
+    .map_err(|_| AppError::internal("Failed to fetch product from the database"))?;
 
     Ok(row.map(|row| Product {
         id: row.get("id"),
         name: row.get("name"),
         price: row.get("price"),
         description: row.get("description"),
+        image_url: row.get("image_url"),
     }))
 }
 
@@ -62,13 +70,15 @@ pub async fn update_product(
         "UPDATE products
          SET name = COALESCE($1, name),
              price = COALESCE($2, price),
-             description = COALESCE($3, description)
-         WHERE id = $4
-         RETURNING id, name, price, description",
+             description = COALESCE($3, description),
+             image_url = COALESCE($4, image_url)
+         WHERE id = $5
+         RETURNING id, name, price, description, image_url",
     )
     .bind(payload.name)
     .bind(payload.price)
     .bind(payload.description)
+    .bind(payload.image_url)
     .bind(id)
     .fetch_optional(pool)
     .await
@@ -79,6 +89,7 @@ pub async fn update_product(
         name: row.get("name"),
         price: row.get("price"),
         description: row.get("description"),
+        image_url: row.get("image_url"),
     }))
 }
 

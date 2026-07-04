@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    @apply bg-background text-on-background font-body antialiased min-h-screen;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+@layer components {
+  .bg-drafting-grid {
+    background-image:
+      linear-gradient(to right, rgba(168, 168, 158, 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(168, 168, 158, 0.1) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .bg-lattice {
+    background-image:
+      linear-gradient(30deg, #a8a89e 12%, transparent 12.5%, transparent 87%, #a8a89e 87.5%, #a8a89e),
+      linear-gradient(150deg, #a8a89e 12%, transparent 12.5%, transparent 87%, #a8a89e 87.5%, #a8a89e),
+      linear-gradient(30deg, #a8a89e 12%, transparent 12.5%, transparent 87%, #a8a89e 87.5%, #a8a89e),
+      linear-gradient(150deg, #a8a89e 12%, transparent 12.5%, transparent 87%, #a8a89e 87.5%, #a8a89e),
+      linear-gradient(60deg, #a8a89e77 25%, transparent 25.5%, transparent 75%, #a8a89e77 75%, #a8a89e77),
+      linear-gradient(60deg, #a8a89e77 25%, transparent 25.5%, transparent 75%, #a8a89e77 75%, #a8a89e77);
+    background-size: 80px 140px;
+    background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+  }
+
+  .input-hairline {
+    @apply w-full bg-transparent border-0 border-b border-outline-variant rounded-none px-0 py-2 font-body-lg text-body-lg text-primary focus:ring-0 focus:border-primary transition-colors placeholder:text-outline-variant/50;
+  }
+
+  .input-border-only {
+    @apply w-full bg-transparent border-0 border-b border-outline rounded-none px-0 py-2 font-body-md text-body-md text-primary focus:ring-0 focus:border-secondary transition-colors placeholder:text-outline-variant/50;
+  }
+
+  .btn-primary {
+    @apply inline-block bg-secondary text-on-secondary px-8 py-4 font-label-lg text-label-lg uppercase tracking-widest hover:bg-secondary-container hover:text-on-secondary-container transition-colors duration-300;
+  }
+
+  .btn-outline {
+    @apply inline-block border border-primary text-primary px-8 py-4 font-label-lg text-label-lg uppercase tracking-widest hover:bg-surface-container-highest transition-colors duration-300;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@layer utilities {
+  .container-aethera {
+    @apply w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop;
+  }
+}

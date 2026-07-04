@@ -6,7 +6,7 @@ use crate::users::{
 use sqlx::{PgPool, Row};
 
 pub async fn list_users(pool: &PgPool) -> AppResult<Vec<User>> {
-    let rows = sqlx::query("SELECT id, name, email FROM users ORDER BY id")
+    let rows = sqlx::query("SELECT id, name, email, role FROM users ORDER BY id")
         .fetch_all(pool)
         .await
         .map_err(|_| AppError::internal("Failed to load users from the database"))?;
@@ -17,13 +17,14 @@ pub async fn list_users(pool: &PgPool) -> AppResult<Vec<User>> {
             id: row.get("id"),
             name: row.get("name"),
             email: row.get("email"),
+            role: row.get("role"),
         })
         .collect())
 }
 
 pub async fn create_user(pool: &PgPool, payload: CreateUserInput) -> AppResult<User> {
     let row =
-        sqlx::query("INSERT INTO users (name, email) VALUES ($1, $2) RETURNING id, name, email")
+        sqlx::query("INSERT INTO users (name, email, role) VALUES ($1, $2, 'user') RETURNING id, name, email, role")
             .bind(&payload.name)
             .bind(&payload.email)
             .fetch_one(pool)
@@ -34,11 +35,12 @@ pub async fn create_user(pool: &PgPool, payload: CreateUserInput) -> AppResult<U
         id: row.get("id"),
         name: row.get("name"),
         email: row.get("email"),
+        role: row.get("role"),
     })
 }
 
 pub async fn get_user(pool: &PgPool, id: i32) -> AppResult<Option<User>> {
-    let row = sqlx::query("SELECT id, name, email FROM users WHERE id = $1")
+    let row = sqlx::query("SELECT id, name, email, role FROM users WHERE id = $1")
         .bind(id)
         .fetch_optional(pool)
         .await
@@ -48,6 +50,7 @@ pub async fn get_user(pool: &PgPool, id: i32) -> AppResult<Option<User>> {
         id: row.get("id"),
         name: row.get("name"),
         email: row.get("email"),
+        role: row.get("role"),
     }))
 }
 
@@ -57,7 +60,7 @@ pub async fn update_user(
     payload: UpdateUserInput,
 ) -> AppResult<Option<User>> {
     let row = sqlx::query(
-        "UPDATE users SET name = $1, email = $2 WHERE id = $3 RETURNING id, name, email",
+        "UPDATE users SET name = $1, email = $2 WHERE id = $3 RETURNING id, name, email, role",
     )
     .bind(&payload.name)
     .bind(&payload.email)
@@ -70,6 +73,7 @@ pub async fn update_user(
         id: row.get("id"),
         name: row.get("name"),
         email: row.get("email"),
+        role: row.get("role"),
     }))
 }
 

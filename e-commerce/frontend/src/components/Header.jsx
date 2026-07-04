@@ -1,0 +1,71 @@
+import { Link, useLocation } from "react-router-dom";
+
+const navLinks = [
+  ["/", "Gallery"],
+  ["/products", "Materials"],
+  ["/studio", "Studio"],
+  ["/archive", "Archive"],
+];
+
+export default function Header({ session, onLogout }) {
+  const location = useLocation();
+
+  return (
+    <header className="w-full sticky top-0 z-50 bg-background border-b border-primary">
+      <nav className="container-aethera flex justify-between items-center py-6">
+        <Link
+          to="/"
+          className="font-display text-headline-md tracking-tighter text-primary uppercase"
+        >
+          AETHERA
+        </Link>
+
+        <div className="hidden md:flex gap-gutter items-center">
+          {navLinks.map(([to, label]) => {
+            const active = location.pathname === to;
+            return (
+              <Link
+                key={to}
+                to={to}
+                className={
+                  "font-label-lg text-label-lg pb-1 transition-colors duration-300 " +
+                  (active
+                    ? "text-primary border-b border-primary"
+                    : "text-on-surface-variant hover:text-primary")
+                }
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="flex gap-4 items-center text-primary">
+          <Link to="/cart" className="hover:text-secondary transition-colors">
+            <span className="material-symbols-outlined">shopping_bag</span>
+          </Link>
+          {session ? (
+            <div className="flex items-center gap-3">
+              <Link
+                to={session.role === "admin" ? "/admin" : "/account"}
+                className="hover:text-secondary transition-colors"
+              >
+                <span className="material-symbols-outlined">person</span>
+              </Link>
+              <button
+                onClick={onLogout}
+                className="font-label-sm text-label-sm uppercase tracking-widest hover:text-secondary transition-colors"
+              >
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <Link to="/login" className="hover:text-secondary transition-colors">
+              <span className="material-symbols-outlined">person</span>
+            </Link>
+          )}
+        </div>
+      </nav>
+    </header>
+  );
+}

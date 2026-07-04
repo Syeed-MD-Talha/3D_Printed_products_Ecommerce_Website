@@ -11,6 +11,7 @@ pub struct CreateProductInput {
     pub name: String,
     pub price: f64,
     pub description: String,
+    pub image_url: String,
 }
 
 #[derive(Debug, Deserialize, Default)]
@@ -21,6 +22,8 @@ pub struct UpdateProductInput {
     pub price: Option<f64>,
     #[serde(default)]
     pub description: Option<String>,
+    #[serde(default)]
+    pub image_url: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -29,6 +32,7 @@ pub struct ProductDetails {
     pub name: String,
     pub price: f64,
     pub description: String,
+    pub image_url: String,
     pub view: String,
     pub message: String,
 }

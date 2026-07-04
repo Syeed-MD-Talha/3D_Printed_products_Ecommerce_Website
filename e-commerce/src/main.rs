@@ -3,8 +3,9 @@ mod error;
 mod products;
 mod users;
 
-use axum::{Router, routing::get};
+use axum::{routing::get, Router};
 use sqlx::PgPool;
+use tower_http::services::ServeDir;
 
 #[tokio::main]
 async fn main() {
@@ -22,8 +23,25 @@ async fn main() {
         .await
         .expect("Failed to run migrations");
 
+    auth::bootstrap::bootstrap_admin(&pool)
+        .await
+        .expect("Failed to bootstrap admin user");
+
+    // Ensure the uploads directory exists before mounting the static server so
+    // ServeDir never errors out on a cold start before the first product
+    // image is uploaded. Log (but don't crash) if we can't create it; the
+    // service layer will surface a clearer error on the first upload attempt.
+    if let Err(err) = std::fs::create_dir_all("uploads") {
+        tracing::warn!("could not create uploads/ directory: {err}");
+    }
+
     let app = Router::new()
         .route("/", get(home))
+        .route("/health", get(home))
+        // Serve product images written to ./uploads/* under the /uploads/* URL
+        // space. `tower-http`'s `fs` feature is enabled in Cargo.toml and
+        // ServeDir infers Content-Type from the file extension.
+        .nest_service("/uploads", ServeDir::new("uploads"))
         .merge(auth::routes(pool.clone()))
         .merge(products::routes(pool.clone()))
         .merge(users::routes(pool.clone()));

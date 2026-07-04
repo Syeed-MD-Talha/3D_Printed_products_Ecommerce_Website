@@ -20,13 +20,20 @@ pub async fn get_user(pool: &PgPool, id: i32) -> AppResult<User> {
         .ok_or_else(|| AppError::not_found(format!("User with id {} was not found", id)))
 }
 
-pub async fn update_user(pool: &PgPool, id: i32, payload: UpdateUserInput) -> AppResult<User> {
+pub async fn update_user(
+    pool: &PgPool,
+    actor: User,
+    id: i32,
+    payload: UpdateUserInput,
+) -> AppResult<User> {
+    ensure_admin(&actor)?;
     repository::update_user(pool, id, payload)
         .await?
         .ok_or_else(|| AppError::not_found(format!("User with id {} was not found", id)))
 }
 
-pub async fn delete_user(pool: &PgPool, id: i32) -> AppResult<()> {
+pub async fn delete_user(pool: &PgPool, actor: User, id: i32) -> AppResult<()> {
+    ensure_admin(&actor)?;
     if repository::delete_user(pool, id).await? {
         Ok(())
     } else {
@@ -34,5 +41,13 @@ pub async fn delete_user(pool: &PgPool, id: i32) -> AppResult<()> {
             "User with id {} was not found",
             id
         )))
+    }
+}
+
+fn ensure_admin(actor: &User) -> AppResult<()> {
+    if actor.role == "admin" {
+        Ok(())
+    } else {
+        Err(AppError::forbidden("Admin permission required"))
     }
 }

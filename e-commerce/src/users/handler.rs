@@ -1,16 +1,19 @@
 use crate::error::AppError;
+use crate::auth::{cookies::ACCESS_TOKEN_COOKIE, service as auth_service};
 use crate::users::{
     dto::{CreateUserInput, UpdateUserInput},
     model::User,
     service,
 };
 use axum::{
+    extract::State,
+    extract::Path,
     Router,
-    extract::{Path, State},
     http::StatusCode,
     response::Json,
     routing::get,
 };
+use axum_extra::extract::cookie::CookieJar;
 use sqlx::PgPool;
 
 pub fn routes(pool: PgPool) -> Router {
@@ -43,15 +46,28 @@ async fn get_user(Path(id): Path<i32>, State(pool): State<PgPool>) -> Result<Jso
 async fn update_user(
     Path(id): Path<i32>,
     State(pool): State<PgPool>,
+    jar: CookieJar,
     Json(payload): Json<UpdateUserInput>,
 ) -> Result<Json<User>, AppError> {
-    Ok(Json(service::update_user(&pool, id, payload).await?))
+    let actor = current_actor(&pool, jar).await?;
+    Ok(Json(service::update_user(&pool, actor, id, payload).await?))
 }
 
 async fn delete_user(
     Path(id): Path<i32>,
     State(pool): State<PgPool>,
+    jar: CookieJar,
 ) -> Result<StatusCode, AppError> {
-    service::delete_user(&pool, id).await?;
+    let actor = current_actor(&pool, jar).await?;
+    service::delete_user(&pool, actor, id).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+async fn current_actor(pool: &PgPool, jar: CookieJar) -> Result<User, AppError> {
+    let token = jar
+        .get(ACCESS_TOKEN_COOKIE)
+        .map(|cookie| cookie.value().to_string())
+        .ok_or_else(|| AppError::unauthorized("Authentication required"))?;
+
+    auth_service::current_user(pool, token).await
 }
