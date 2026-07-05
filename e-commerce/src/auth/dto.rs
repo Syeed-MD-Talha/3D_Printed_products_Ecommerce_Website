@@ -9,6 +9,12 @@ pub struct RegisterUserInput {
 }
 
 #[derive(Debug, Deserialize)]
+pub struct VerifyOtpInput {
+    pub email: String,
+    pub otp: String,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct LoginUserInput {
     pub email: String,
     pub password: String,

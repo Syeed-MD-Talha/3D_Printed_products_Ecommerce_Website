@@ -1,9 +1,9 @@
 export default function AdminOrdersPage() {
   const orders = [
-    { id: "#ORD-9021", date: "Oct 24, 2024", customer: "Evelyn Vance", status: "Processing", amount: "$1,250.00" },
-    { id: "#ORD-9020", date: "Oct 23, 2024", customer: "Marcus Thorne", status: "Shipped", amount: "$890.00" },
-    { id: "#ORD-9019", date: "Oct 21, 2024", customer: "Clara Hughes", status: "Delivered", amount: "$3,400.00" },
-    { id: "#ORD-9018", date: "Oct 20, 2024", customer: "Silas Reed", status: "Delivered", amount: "$650.00" },
+    { id: "#ORD-9021", date: "Oct 24, 2024", customer: "Evelyn Vance", status: "Processing", amount: "1,250.00 tk" },
+    { id: "#ORD-9020", date: "Oct 23, 2024", customer: "Marcus Thorne", status: "Shipped", amount: "890.00 tk" },
+    { id: "#ORD-9019", date: "Oct 21, 2024", customer: "Clara Hughes", status: "Delivered", amount: "3,400.00 tk" },
+    { id: "#ORD-9018", date: "Oct 20, 2024", customer: "Silas Reed", status: "Delivered", amount: "650.00 tk" },
   ];
 
   return (

@@ -8,7 +8,7 @@ export default function CartPage({ session }) {
 
   if (!session) {
     return (
-      <main className="container-aethera py-24 text-center">
+      <main className="container-brand py-24 text-center">
         <h1 className="font-display text-headline-lg text-primary mb-4">Shopping Bag</h1>
         <p className="font-body text-body-md text-on-surface-variant mb-8">
           Please log in to view your bag.
@@ -21,7 +21,7 @@ export default function CartPage({ session }) {
   }
 
   return (
-    <main className="container-aethera py-12 md:py-16">
+    <main className="container-brand py-12 md:py-16">
       <h1 className="font-display text-headline-lg text-primary mb-8">Shopping Bag</h1>
 
       {error && (
@@ -71,7 +71,7 @@ export default function CartPage({ session }) {
                       {item.name}
                     </Link>
                     <p className="font-body text-body-md text-primary mt-1">
-                      ${Number(item.price).toFixed(2)}
+                      {Number(item.price).toFixed(2)} tk
                     </p>
                   </div>
 
@@ -111,7 +111,7 @@ export default function CartPage({ session }) {
 
                     <div className="text-right">
                       <p className="font-body text-body-md text-primary">
-                        ${Number(item.line_total).toFixed(2)}
+                        {Number(item.line_total).toFixed(2)} tk
                       </p>
                     </div>
 
@@ -131,12 +131,12 @@ export default function CartPage({ session }) {
             <h2 className="font-display text-headline-sm text-primary mb-6">Order Summary</h2>
             <div className="flex justify-between items-center border-b border-outline pb-4 mb-4">
               <span className="font-body text-body-md text-on-surface-variant">Subtotal</span>
-              <span className="font-body text-body-md text-primary">${Number(total).toFixed(2)}</span>
+              <span className="font-body text-body-md text-primary">{Number(total).toFixed(2)} tk</span>
             </div>
             <div className="flex justify-between items-center mb-8">
               <span className="font-display text-headline-sm text-primary">Total</span>
               <span className="font-display text-headline-sm text-primary">
-                ${Number(total).toFixed(2)}
+                {Number(total).toFixed(2)} tk
               </span>
             </div>
             <Link to="/checkout" className="btn-primary w-full block text-center mb-4">

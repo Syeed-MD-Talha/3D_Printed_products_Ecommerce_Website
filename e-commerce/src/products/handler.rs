@@ -1,7 +1,7 @@
 use crate::auth::{cookies::ACCESS_TOKEN_COOKIE, service as auth_service};
 use crate::error::AppError;
 use crate::products::{
-    dto::{CreateProductInput, ProductQuery, UpdateProductInput},
+    dto::{CreateProductInput, FeaturedProduct, ProductQuery, UpdateProductInput},
     model::Product,
     service,
 };
@@ -34,11 +34,18 @@ pub fn routes(pool: PgPool) -> Router {
                 .put(update_product.layer(DefaultBodyLimit::max(PRODUCT_BODY_LIMIT)))
                 .delete(delete_product),
         )
+        .route("/products/featured", get(list_featured_products))
         .with_state(pool)
 }
 
 async fn list_products(State(pool): State<PgPool>) -> Result<Json<Vec<Product>>, AppError> {
     Ok(Json(service::list_products(&pool).await?))
+}
+
+async fn list_featured_products(
+    State(pool): State<PgPool>,
+) -> Result<Json<Vec<FeaturedProduct>>, AppError> {
+    Ok(Json(service::list_featured_products(&pool).await?))
 }
 
 async fn create_product(

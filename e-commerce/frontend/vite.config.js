@@ -13,6 +13,7 @@ export default defineConfig({
       "/checkout": backendTarget,
       "/orders": backendTarget,
       "/products": backendTarget,
+      "/reviews": backendTarget,
       "/users": backendTarget,
       "/health": backendTarget,
       // Forward image requests to the backend so `<img src="/uploads/...">`

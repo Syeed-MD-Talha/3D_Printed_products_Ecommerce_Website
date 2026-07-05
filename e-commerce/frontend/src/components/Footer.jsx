@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 export default function Footer() {
   return (
     <footer className="w-full bg-background border-t border-primary mt-auto">
-      <div className="container-aethera flex flex-col md:flex-row justify-between items-center py-12 gap-gutter">
+      <div className="container-brand flex flex-col md:flex-row justify-between items-center py-12 gap-gutter">
         <Link
           to="/"
           className="font-label-lg text-label-lg font-bold tracking-widest text-primary uppercase"
         >
-          AETHERA
+          3D Craft BD
         </Link>
         <nav className="flex gap-6 flex-wrap justify-center">
           {["Terms", "Sustainability", "Technical Data", "Contact"].map((label) => (
@@ -21,7 +21,7 @@ export default function Footer() {
           ))}
         </nav>
         <p className="font-label-sm text-label-sm text-on-surface-variant tracking-widest">
-          © 2024 AETHERA ARCHITECTURAL. ALL RIGHTS RESERVED.
+          © 2024 3D Craft BD. ALL RIGHTS RESERVED.
         </p>
       </div>
     </footer>

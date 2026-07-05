@@ -20,7 +20,7 @@ export default function Alert({ type, message, onClose }) {
 
   return (
     <div
-      className={`container-aethera my-4 p-4 border ${styles} flex justify-between items-center`}
+      className={`container-brand my-4 p-4 border ${styles} flex justify-between items-center`}
     >
       <span className="font-body-md text-body-md">{message}</span>
       {onClose && (

@@ -30,7 +30,7 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
         <div className="lg:col-span-12 mb-8">
           <h1 className="font-display text-headline-lg-mobile md:text-headline-lg text-primary">
-            Studio Overview
+            Dashboard Overview
           </h1>
           <p className="font-body text-body-md text-on-surface-variant mt-2">
             Current operational status and recent activity.
@@ -40,7 +40,7 @@ export default function AdminDashboardPage() {
         <div className="lg:col-span-12 grid grid-cols-1 md:grid-cols-3 gap-0 border-t border-b border-l border-primary">
           {[
             { label: "Active Listings", value: products.length, icon: "view_in_ar" },
-            { label: "Studio Members", value: users.length, icon: "group" },
+            { label: "Members", value: users.length, icon: "group" },
             { label: "Pending Prints", value: "—", icon: "3d_rotation" },
           ].map((stat) => (
             <div
@@ -134,7 +134,7 @@ export default function AdminDashboardPage() {
               <div className="p-6">
                 <h3 className="font-display text-headline-sm text-primary mb-2">{product.name}</h3>
                 <p className="font-label-sm text-label-sm text-on-surface-variant tracking-widest">
-                  ${Number(product.price).toFixed(2)}
+                  {Number(product.price).toFixed(2)} tk
                 </p>
               </div>
             </article>

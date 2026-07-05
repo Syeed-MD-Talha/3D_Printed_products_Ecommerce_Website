@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { request } from "../api";
+import AutoResizeTextarea from "../components/AutoResizeTextarea";
 
 const PLACEHOLDER_IMAGE = "https://placehold.co/1200x800?text=Product";
+
+const CATEGORIES = [
+  "Desk & Office Organizers",
+  "Fashion & Accessories",
+  "Home Decor / Gadget Stands",
+  "Custom / On-Demand Prints",
+];
 
 export default function AdminInventoryPage({ setNotice, setError }) {
   const [products, setProducts] = useState([]);
@@ -11,6 +19,7 @@ export default function AdminInventoryPage({ setNotice, setError }) {
     price: "",
     description: "",
     image_url: "",
+    category: CATEGORIES[0],
   });
   const [imageDataUrl, setImageDataUrl] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -76,9 +85,10 @@ export default function AdminInventoryPage({ setNotice, setError }) {
           price: Number(creating.price),
           description: creating.description,
           image_url,
+          category: creating.category,
         }),
       });
-      setCreating({ name: "", price: "", description: "", image_url: "" });
+      setCreating({ name: "", price: "", description: "", image_url: "", category: CATEGORIES[0] });
       setImageDataUrl(null);
       setNotice("Product created.");
       loadProducts();
@@ -94,6 +104,7 @@ export default function AdminInventoryPage({ setNotice, setError }) {
       price: String(product.price),
       description: product.description,
       image_url: product.image_url,
+      category: product.category || CATEGORIES[0],
     });
     setEditImage(null);
   };
@@ -117,6 +128,7 @@ export default function AdminInventoryPage({ setNotice, setError }) {
           price: Number(editing.price),
           description: editing.description,
           image_url,
+          category: editing.category,
         }),
       });
       setNotice("Product updated.");
@@ -169,11 +181,22 @@ export default function AdminInventoryPage({ setNotice, setError }) {
             className="input-border-only"
             required
           />
-          <input
+          <select
+            value={creating.category}
+            onChange={(e) => setCreating({ ...creating, category: e.target.value })}
+            className="input-border-only md:col-span-2"
+          >
+            {CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+          <AutoResizeTextarea
             value={creating.description}
             onChange={(e) => setCreating({ ...creating, description: e.target.value })}
             placeholder="Description / material"
-            className="input-border-only md:col-span-2"
+            className="md:col-span-2"
           />
           <div className="md:col-span-2">
             <label className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest block mb-2">
@@ -225,8 +248,11 @@ export default function AdminInventoryPage({ setNotice, setError }) {
                 </div>
                 <div className="p-6">
                   <h3 className="font-display text-headline-sm text-primary mb-2">{product.name}</h3>
-                  <p className="font-label-sm text-label-sm text-on-surface-variant tracking-widest mb-4">
-                    ${Number(product.price).toFixed(2)}
+                  <p className="font-label-sm text-label-sm text-on-surface-variant tracking-widest mb-2">
+                    {Number(product.price).toFixed(2)} tk
+                  </p>
+                  <p className="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-4">
+                    {product.category}
                   </p>
                   <p className="font-body text-body-md text-on-surface-variant mb-4 line-clamp-2">
                     {product.description}
@@ -281,11 +307,22 @@ export default function AdminInventoryPage({ setNotice, setError }) {
                 className="input-border-only"
                 required
               />
-              <input
+              <select
+                value={editing.category}
+                onChange={(e) => setEditing({ ...editing, category: e.target.value })}
+                className="input-border-only md:col-span-2"
+              >
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+              <AutoResizeTextarea
                 value={editing.description}
                 onChange={(e) => setEditing({ ...editing, description: e.target.value })}
                 placeholder="Description / material"
-                className="input-border-only md:col-span-2"
+                className="md:col-span-2"
               />
               <div className="md:col-span-2">
                 <label className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest block mb-2">

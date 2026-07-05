@@ -1,6 +1,6 @@
 use crate::error::{AppError, AppResult};
 use crate::products::{
-    dto::{CreateProductInput, ProductDetails, ProductQuery, UpdateProductInput},
+    dto::{CreateProductInput, FeaturedProduct, ProductDetails, ProductQuery, UpdateProductInput},
     model::Product,
     repository,
 };
@@ -18,6 +18,10 @@ pub async fn list_products(pool: &PgPool) -> AppResult<Vec<Product>> {
     repository::list_products(pool).await
 }
 
+pub async fn list_featured_products(pool: &PgPool) -> AppResult<Vec<FeaturedProduct>> {
+    repository::list_featured_products(pool).await
+}
+
 pub async fn create_product(
     pool: &PgPool,
     actor: User,
@@ -30,6 +34,7 @@ pub async fn create_product(
         Some(payload.price),
         Some(&payload.description),
         Some(&image_url),
+        Some(&payload.category),
     )?;
     repository::create_product(
         pool,
@@ -77,6 +82,9 @@ pub async fn update_product(
     }
     if let Some(description) = payload.description.as_deref() {
         validate_description(description)?;
+    }
+    if let Some(category) = payload.category.as_deref() {
+        validate_category(category)?;
     }
     let payload = if let Some(image_url) = payload.image_url.as_deref() {
         // `normalize_image_url` already trims and rejects empty values, so an
@@ -195,6 +203,7 @@ fn validate_product_fields(
     price: Option<f64>,
     description: Option<&str>,
     image_url: Option<&str>,
+    category: Option<&str>,
 ) -> AppResult<()> {
     if let Some(name) = name {
         validate_name(name)?;
@@ -210,6 +219,10 @@ fn validate_product_fields(
 
     if let Some(image_url) = image_url {
         validate_image_url(image_url)?;
+    }
+
+    if let Some(category) = category {
+        validate_category(category)?;
     }
 
     Ok(())
@@ -236,6 +249,14 @@ fn validate_price(price: f64) -> AppResult<()> {
 fn validate_description(description: &str) -> AppResult<()> {
     if description.trim().is_empty() {
         Err(AppError::bad_request("Product description cannot be empty"))
+    } else {
+        Ok(())
+    }
+}
+
+fn validate_category(category: &str) -> AppResult<()> {
+    if category.trim().is_empty() {
+        Err(AppError::bad_request("Product category cannot be empty"))
     } else {
         Ok(())
     }

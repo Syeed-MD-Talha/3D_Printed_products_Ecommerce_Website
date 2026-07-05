@@ -29,3 +29,11 @@ pub fn hash_refresh_token(token: &str) -> AppResult<String> {
 pub fn verify_refresh_token(token: &str, password_hash: &str) -> AppResult<()> {
     verify_password(token, password_hash)
 }
+
+pub fn hash_otp(otp: &str) -> AppResult<String> {
+    hash_password(otp)
+}
+
+pub fn verify_otp(otp: &str, otp_hash: &str) -> AppResult<()> {
+    verify_password(otp, otp_hash)
+}

@@ -3,119 +3,187 @@ import { Link, useNavigate } from "react-router-dom";
 import { request } from "../api";
 
 export default function RegisterPage({ onSessionChange, setNotice, setError }) {
+  const [step, setStep] = useState("form");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [otp, setOtp] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const submit = async (event) => {
+  const submitDetails = async (event) => {
     event.preventDefault();
     setError("");
     setNotice("");
+    setLoading(true);
 
     try {
       await request("/auth/register", {
         method: "POST",
         body: JSON.stringify(form),
       });
-      setForm({ name: "", email: "", password: "" });
+      setNotice("Verification code sent to your email.");
+      setStep("otp");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const submitOtp = async (event) => {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    setLoading(true);
+
+    try {
+      await request("/auth/register/verify", {
+        method: "POST",
+        body: JSON.stringify({ email: form.email, otp }),
+      });
+      setOtp("");
       setNotice("Account created and signed in.");
       await onSessionChange();
       navigate("/");
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <main className="flex-grow flex flex-col items-center justify-center py-24 px-margin-mobile md:px-margin-desktop relative z-10 bg-lattice">
-      <div className="w-full max-w-md mx-auto flex flex-col gap-12 relative">
-        {/* Structural hairline accents */}
-        <div className="absolute -left-32 top-6 w-16 h-px bg-outline-variant hidden md:block"></div>
-        <div className="absolute -right-32 bottom-24 w-16 h-px bg-outline-variant hidden md:block"></div>
+    <main className="flex-grow flex items-center justify-center px-margin-mobile md:px-margin-desktop py-20 relative z-10 bg-drafting-grid">
+      <div className="w-full max-w-md bg-surface-container-lowest border border-primary p-12 relative">
+        {/* Corner markings */}
+        <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-primary -translate-x-px -translate-y-px"></div>
+        <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-primary translate-x-px -translate-y-px"></div>
+        <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-primary -translate-x-px translate-y-px"></div>
+        <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-primary translate-x-px translate-y-px"></div>
 
-        <div className="flex flex-col gap-2">
-          <h1 className="font-display text-headline-lg md:text-display-lg text-primary text-center">
-            Join the Studio
+        <div className="text-center mb-10">
+          <h1 className="font-display text-headline-lg text-primary mb-2">
+            {step === "form" ? "Create Account" : "Verify Email"}
           </h1>
-          <p className="font-body text-body-md text-on-surface-variant text-center mt-2">
-            Establish your credentials for the gallery.
+          <p className="font-body text-body-md text-on-surface-variant">
+            {step === "form"
+              ? "Join 3D Craft BD"
+              : `Enter the 6-digit code sent to ${form.email}`}
           </p>
         </div>
 
-        <form onSubmit={submit} className="flex flex-col gap-8 w-full mt-4">
-          <div className="flex flex-col gap-1 relative group">
-            <label
-              htmlFor="name"
-              className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest absolute -top-5 left-0 transition-all group-focus-within:text-primary"
-            >
-              Full Name
-            </label>
-            <input
-              id="name"
-              type="text"
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Jean Nouvel"
-              className="input-hairline"
-            />
-          </div>
+        {step === "form" ? (
+          <form onSubmit={submitDetails} className="space-y-8">
+            <div className="relative group">
+              <label
+                htmlFor="name"
+                className="block font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase"
+              >
+                Full Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="input-hairline"
+              />
+            </div>
 
-          <div className="flex flex-col gap-1 relative group mt-4">
-            <label
-              htmlFor="email"
-              className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest absolute -top-5 left-0 transition-all group-focus-within:text-primary"
-            >
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="studio@architecture.com"
-              className="input-hairline"
-            />
-          </div>
+            <div className="relative group">
+              <label
+                htmlFor="email"
+                className="block font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase"
+              >
+                Email Address
+              </label>
+              <input
+                id="email"
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className="input-hairline"
+              />
+            </div>
 
-          <div className="flex flex-col gap-1 relative group mt-4">
-            <label
-              htmlFor="password"
-              className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest absolute -top-5 left-0 transition-all group-focus-within:text-primary"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="••••••••"
-              className="input-hairline"
-            />
-          </div>
+            <div className="relative group">
+              <label
+                htmlFor="password"
+                className="block font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase"
+              >
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                required
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="input-hairline"
+              />
+            </div>
 
-          <button type="submit" className="mt-8 w-full btn-primary flex justify-center items-center gap-2">
-            Register
-            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-          </button>
-        </form>
+            <div className="pt-4">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? "Sending code..." : "Continue"}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={submitOtp} className="space-y-8">
+            <div className="relative group">
+              <label
+                htmlFor="otp"
+                className="block font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase"
+              >
+                Verification Code
+              </label>
+              <input
+                id="otp"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                required
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                placeholder="000000"
+                className="input-hairline text-center tracking-[0.5em]"
+              />
+            </div>
 
-        <div className="w-full flex items-center justify-center gap-4 mt-8 opacity-70">
-          <div className="h-px bg-outline-variant flex-grow"></div>
-          <span className="font-label-sm text-label-sm text-on-surface-variant tracking-widest uppercase">
-            Or
-          </span>
-          <div className="h-px bg-outline-variant flex-grow"></div>
-        </div>
+            <div className="pt-4">
+              <button
+                type="submit"
+                disabled={loading || otp.length !== 6}
+                className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? "Verifying..." : "Create Account"}
+              </button>
+            </div>
 
-        <div className="text-center mt-4">
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => setStep("form")}
+                className="font-body text-body-md text-on-surface-variant hover:text-primary underline"
+              >
+                Back to registration
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="mt-8 text-center">
           <p className="font-body text-body-md text-on-surface-variant">
-            Already part of the studio?
+            Already have an account?
             <Link
               to="/login"
-              className="text-primary border-b border-primary pb-0.5 hover:text-secondary hover:border-secondary transition-colors ml-1"
+              className="text-primary hover:text-secondary font-label-lg text-label-lg underline underline-offset-4 transition-colors duration-300 ml-2"
             >
               Sign In
             </Link>

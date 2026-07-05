@@ -152,3 +152,71 @@ pub async fn update_password_hash(
 
     Ok(())
 }
+
+pub async fn upsert_pending_registration(
+    pool: &PgPool,
+    email: &str,
+    name: &str,
+    password_hash: &str,
+    otp_hash: &str,
+    expires_at: chrono::NaiveDateTime,
+) -> AppResult<()> {
+    sqlx::query(
+        "INSERT INTO pending_registrations (email, name, password_hash, otp_hash, expires_at)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (email)
+         DO UPDATE SET name = EXCLUDED.name,
+                       password_hash = EXCLUDED.password_hash,
+                       otp_hash = EXCLUDED.otp_hash,
+                       expires_at = EXCLUDED.expires_at",
+    )
+    .bind(email)
+    .bind(name)
+    .bind(password_hash)
+    .bind(otp_hash)
+    .bind(expires_at)
+    .execute(pool)
+    .await
+    .map_err(|_| AppError::internal("Failed to store pending registration"))?;
+
+    Ok(())
+}
+
+pub struct PendingRegistration {
+    pub name: String,
+    pub email: String,
+    pub password_hash: String,
+    pub otp_hash: String,
+    pub expires_at: chrono::NaiveDateTime,
+}
+
+pub async fn find_pending_registration(
+    pool: &PgPool,
+    email: &str,
+) -> AppResult<Option<PendingRegistration>> {
+    let row = sqlx::query(
+        "SELECT name, email, password_hash, otp_hash, expires_at FROM pending_registrations WHERE email = $1",
+    )
+    .bind(email)
+    .fetch_optional(pool)
+    .await
+    .map_err(|_| AppError::internal("Failed to look up pending registration"))?;
+
+    Ok(row.map(|row| PendingRegistration {
+        name: row.get("name"),
+        email: row.get("email"),
+        password_hash: row.get("password_hash"),
+        otp_hash: row.get("otp_hash"),
+        expires_at: row.get("expires_at"),
+    }))
+}
+
+pub async fn delete_pending_registration(pool: &PgPool, email: &str) -> AppResult<()> {
+    sqlx::query("DELETE FROM pending_registrations WHERE email = $1")
+        .bind(email)
+        .execute(pool)
+        .await
+        .map_err(|_| AppError::internal("Failed to clean up pending registration"))?;
+
+    Ok(())
+}

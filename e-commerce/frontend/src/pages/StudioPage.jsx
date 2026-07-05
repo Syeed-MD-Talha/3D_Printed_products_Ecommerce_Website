@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 export default function StudioPage() {
   return (
-    <main className="container-aethera py-24">
+    <main className="container-brand py-24">
       <span className="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-4 block">
         The Process
       </span>

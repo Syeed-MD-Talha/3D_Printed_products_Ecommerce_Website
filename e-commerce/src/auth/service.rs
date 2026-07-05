@@ -1,17 +1,85 @@
 use crate::auth::{
-    dto::{ChangePasswordInput, LoginUserInput, RegisterUserInput},
+    dto::{ChangePasswordInput, LoginUserInput, RegisterUserInput, VerifyOtpInput},
     model::AuthSession,
     repository, security, token,
 };
+use crate::email::service::{OtpEmail, send_otp_email};
 use crate::error::{AppError, AppResult};
 use crate::users::model::User;
+use chrono::{Duration, Utc};
+use rand::Rng;
 use sqlx::PgPool;
 
-pub async fn register_user(pool: &PgPool, payload: RegisterUserInput) -> AppResult<AuthSession> {
+pub async fn initiate_registration(pool: &PgPool, payload: RegisterUserInput) -> AppResult<()> {
     validate_register_input(&payload)?;
+
+    if repository::find_user_by_email(pool, &payload.email)
+        .await?
+        .is_some()
+    {
+        return Err(AppError::conflict("A user with that email already exists"));
+    }
+
+    let otp = generate_otp();
     let password_hash = security::hash_password(&payload.password)?;
-    let user = repository::create_user(pool, &payload.name, &payload.email, &password_hash).await?;
+    let otp_hash = security::hash_otp(&otp)?;
+    let expires_at = Utc::now().naive_utc() + Duration::minutes(10);
+
+    repository::upsert_pending_registration(
+        pool,
+        &payload.email,
+        &payload.name,
+        &password_hash,
+        &otp_hash,
+        expires_at,
+    )
+    .await?;
+
+    send_otp_email(OtpEmail {
+        to: payload.email,
+        otp,
+        name: payload.name,
+    })
+    .await
+    .map_err(|e| AppError::internal(&e))?;
+
+    Ok(())
+}
+
+pub async fn verify_registration(
+    pool: &PgPool,
+    payload: VerifyOtpInput,
+) -> AppResult<AuthSession> {
+    if payload.otp.trim().is_empty() {
+        return Err(AppError::bad_request("OTP cannot be empty"));
+    }
+
+    let pending = repository::find_pending_registration(pool, &payload.email)
+        .await?
+        .ok_or_else(|| AppError::unauthorized("Invalid or expired verification code"))?;
+
+    if pending.expires_at < Utc::now().naive_utc() {
+        return Err(AppError::unauthorized("Verification code has expired"));
+    }
+
+    security::verify_otp(&payload.otp, &pending.otp_hash)?;
+
+    let user = repository::create_user(
+        pool,
+        &pending.name,
+        &pending.email,
+        &pending.password_hash,
+    )
+    .await?;
+
+    repository::delete_pending_registration(pool, &pending.email).await?;
+
     issue_session(pool, user).await
+}
+
+fn generate_otp() -> String {
+    let mut rng = rand::thread_rng();
+    format!("{:06}", rng.gen_range(0..1_000_000))
 }
 
 pub async fn login_user(pool: &PgPool, payload: LoginUserInput) -> AppResult<AuthSession> {

@@ -2,10 +2,8 @@ import { Link, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 
 const navLinks = [
-  ["/", "Gallery"],
-  ["/products", "Materials"],
-  ["/studio", "Studio"],
-  ["/archive", "Archive"],
+  ["/", "Home"],
+  ["/products", "Products"],
 ];
 
 export default function Header({ session, onLogout }) {
@@ -14,12 +12,12 @@ export default function Header({ session, onLogout }) {
 
   return (
     <header className="w-full sticky top-0 z-50 bg-background border-b border-primary">
-      <nav className="container-aethera flex justify-between items-center py-6">
+      <nav className="container-brand flex justify-between items-center py-6">
         <Link
           to="/"
           className="font-display text-headline-md tracking-tighter text-primary uppercase"
         >
-          AETHERA
+          3D Craft BD
         </Link>
 
         <div className="hidden md:flex gap-gutter items-center">

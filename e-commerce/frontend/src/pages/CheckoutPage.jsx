@@ -86,24 +86,24 @@ export default function CheckoutPage({ session }) {
   const buildWhatsAppUrl = () => {
     const WHATSAPP_NUMBER = "8801521569361";
     if (items.length === 0) {
-      const text = encodeURIComponent("Hi, I'm interested in buying from AETHERA.");
+      const text = encodeURIComponent("Hi, I'm interested in buying from 3D Craft BD.");
       return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
     }
     const lines = items
       .map(
         (item) =>
-          `- ${item.name} × ${item.quantity} = $${Number(item.line_total).toFixed(2)}`
+          `- ${item.name} × ${item.quantity} = ${Number(item.line_total).toFixed(2)} tk`
       )
       .join("\n");
     const text = encodeURIComponent(
-      `Hi, I'd like to place an order:\n\n${lines}\n\nTotal: $${Number(total).toFixed(2)}`
+      `Hi, I'd like to place an order:\n\n${lines}\n\nTotal: ${Number(total).toFixed(2)} tk`
     );
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
   };
 
   if (!session) {
     return (
-      <main className="container-aethera py-24 text-center">
+      <main className="container-brand py-24 text-center">
         <h1 className="font-display text-headline-lg text-primary mb-4">Checkout</h1>
         <p className="font-body text-body-md text-on-surface-variant mb-8">
           Please log in to continue with checkout.
@@ -116,7 +116,7 @@ export default function CheckoutPage({ session }) {
   }
 
   return (
-    <main className="container-aethera py-12 md:py-24">
+    <main className="container-brand py-12 md:py-24">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter items-start">
         <div className="md:col-span-7 space-y-16">
           {message.text && (
@@ -315,7 +315,7 @@ export default function CheckoutPage({ session }) {
                 </div>
               </div>
               <p className="font-body text-body-sm text-on-surface-variant">
-                Total payable amount: <strong>${Number(total).toFixed(2)}</strong>
+                Total payable amount: <strong>{Number(total).toFixed(2)} tk</strong>
               </p>
               {!bkashConfig.enabled && (
                 <p className="mt-4 font-body text-body-sm text-on-surface-variant">
@@ -388,11 +388,11 @@ export default function CheckoutPage({ session }) {
                     <div className="flex-1">
                       <p className="font-display text-body-md text-primary">{item.name}</p>
                       <p className="font-body text-body-sm text-on-surface-variant">
-                        ${Number(item.price).toFixed(2)} × {item.quantity}
+                        {Number(item.price).toFixed(2)} tk × {item.quantity}
                       </p>
                     </div>
                     <p className="font-body text-body-md text-primary">
-                      ${Number(item.line_total).toFixed(2)}
+                      {Number(item.line_total).toFixed(2)} tk
                     </p>
                   </li>
                 ))}
@@ -400,7 +400,7 @@ export default function CheckoutPage({ session }) {
               <div className="border-t border-outline pt-4 flex justify-between items-center">
                 <span className="font-display text-headline-sm text-primary">Total</span>
                 <span className="font-display text-headline-sm text-primary">
-                  ${Number(total).toFixed(2)}
+                  {Number(total).toFixed(2)} tk
                 </span>
               </div>
             </>

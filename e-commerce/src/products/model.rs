@@ -7,4 +7,5 @@ pub struct Product {
     pub price: f64,
     pub description: String,
     pub image_url: String,
+    pub category: String,
 }

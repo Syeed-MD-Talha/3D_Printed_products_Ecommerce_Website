@@ -60,7 +60,7 @@
 }
 
 @layer utilities {
-  .container-aethera {
+  .container-brand {
     @apply w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop;
   }
 }

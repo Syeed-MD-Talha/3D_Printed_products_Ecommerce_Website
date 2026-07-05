@@ -1,9 +1,11 @@
 mod auth;
 mod cart;
+mod email;
 mod error;
 mod orders;
 mod payments;
 mod products;
+mod reviews;
 mod users;
 
 use axum::{Router, routing::get};
@@ -12,6 +14,12 @@ use tower_http::services::ServeDir;
 
 #[tokio::main]
 async fn main() {
+    // Initialize logging/tracing so application events are visible.
+    tracing_subscriber::fmt::init();
+
+    // Load environment variables from a .env file if one exists.
+    let _ = dotenvy::dotenv();
+
     // Prefer an explicit env var, but keep a local fallback so the app runs in development.
     let database_url = std::env::var("DATABASE_URL")
         .unwrap_or_else(|_| "postgres://postgres:talha12345@localhost:5432/ecommerce".to_string());
@@ -50,6 +58,7 @@ async fn main() {
         .merge(orders::routes(pool.clone()))
         .merge(payments::routes(pool.clone()))
         .merge(products::routes(pool.clone()))
+        .merge(reviews::routes(pool.clone()))
         .merge(users::routes(pool.clone()));
 
     // Try the primary port first, then fall back to an alternate local port if it is busy.

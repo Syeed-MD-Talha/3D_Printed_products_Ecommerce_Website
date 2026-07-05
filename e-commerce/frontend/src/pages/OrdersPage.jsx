@@ -20,7 +20,7 @@ export default function OrdersPage({ session }) {
 
   if (!session) {
     return (
-      <main className="container-aethera py-24 text-center">
+      <main className="container-brand py-24 text-center">
         <h1 className="font-display text-headline-lg text-primary mb-4">Order History</h1>
         <p className="font-body text-body-md text-on-surface-variant mb-8">
           Please log in to view your orders.
@@ -33,7 +33,7 @@ export default function OrdersPage({ session }) {
   }
 
   return (
-    <main className="container-aethera py-12 md:py-16">
+    <main className="container-brand py-12 md:py-16">
       <h1 className="font-display text-headline-lg text-primary mb-8">Order History</h1>
 
       {loading ? (
@@ -101,11 +101,11 @@ export default function OrdersPage({ session }) {
                         {item.name}
                       </Link>
                       <p className="font-body text-body-sm text-on-surface-variant">
-                        ${Number(item.price).toFixed(2)} × {item.quantity}
+                        {Number(item.price).toFixed(2)} tk × {item.quantity}
                       </p>
                     </div>
                     <p className="font-body text-body-md text-primary">
-                      ${Number(item.line_total).toFixed(2)}
+                      {Number(item.line_total).toFixed(2)} tk
                     </p>
                   </li>
                 ))}
@@ -120,7 +120,7 @@ export default function OrdersPage({ session }) {
                   )}
                 </div>
                 <p className="font-display text-headline-sm text-primary">
-                  Total: ${Number(order.total).toFixed(2)}
+                  Total: {Number(order.total).toFixed(2)} tk
                 </p>
               </div>
             </article>

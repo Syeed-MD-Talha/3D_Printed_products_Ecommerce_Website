@@ -2,6 +2,7 @@ use crate::auth::{
     cookies::{ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE, build_cookie, clear_cookie},
     dto::{
         AuthResponse, ChangePasswordInput, LoginUserInput, RefreshTokenInput, RegisterUserInput,
+        VerifyOtpInput,
     },
     service,
 };
@@ -20,6 +21,7 @@ use sqlx::PgPool;
 pub fn routes(pool: PgPool) -> Router {
     Router::new()
         .route("/auth/register", post(register))
+        .route("/auth/register/verify", post(verify_registration))
         .route("/auth/login", post(login))
         .route("/auth/logout", post(logout))
         .route("/auth/me", get(current_user))
@@ -30,10 +32,18 @@ pub fn routes(pool: PgPool) -> Router {
 
 async fn register(
     State(pool): State<PgPool>,
-    jar: CookieJar,
     Json(payload): Json<RegisterUserInput>,
+) -> Result<StatusCode, AppError> {
+    service::initiate_registration(&pool, payload).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn verify_registration(
+    State(pool): State<PgPool>,
+    jar: CookieJar,
+    Json(payload): Json<VerifyOtpInput>,
 ) -> Result<impl IntoResponse, AppError> {
-    let session = service::register_user(&pool, payload).await?;
+    let session = service::verify_registration(&pool, payload).await?;
     Ok(auth_response_with_cookies(jar, session))
 }
 

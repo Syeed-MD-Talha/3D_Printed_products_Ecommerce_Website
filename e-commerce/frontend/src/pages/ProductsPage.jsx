@@ -6,10 +6,10 @@ const PLACEHOLDER_IMAGE = "https://placehold.co/600x800?text=Product";
 
 const filters = [
   ["all", "All Works", "texture"],
-  ["nylon", "Sintered Nylon", "layers"],
-  ["stone", "Stone Composite", "grid_view"],
-  ["metal", "Metal Lattice", "auto_awesome"],
-  ["glass", "Recycled Glass", "biotech"],
+  ["Desk & Office Organizers", "Desk & Office", "desk"],
+  ["Fashion & Accessories", "Fashion", "checkroom"],
+  ["Home Decor / Gadget Stands", "Home & Stands", "home_app_logo"],
+  ["Custom / On-Demand Prints", "Custom Prints", "print"],
 ];
 
 export default function ProductsPage() {
@@ -28,8 +28,7 @@ export default function ProductsPage() {
 
   const filtered = products.filter((p) => {
     if (activeFilter === "all") return true;
-    const desc = (p.description || "").toLowerCase();
-    return desc.includes(activeFilter);
+    return p.category === activeFilter;
   });
 
   const sorted = [...filtered].sort((a, b) => {
@@ -39,13 +38,13 @@ export default function ProductsPage() {
   });
 
   return (
-    <main className="container-aethera py-12 flex flex-col md:flex-row gap-gutter">
+    <main className="container-brand py-12 flex flex-col md:flex-row gap-gutter">
       {/* Filters */}
       <aside className="w-full md:w-64 flex-shrink-0 mb-8 md:mb-0">
         <div className="sticky top-32">
           <h2 className="font-display text-headline-sm text-primary mb-2">Filters</h2>
           <p className="font-body text-body-md text-on-surface-variant mb-6 border-b border-outline pb-4">
-            Refine by Material
+            Filter by Category
           </p>
           <nav className="flex flex-col gap-4">
             {filters.map(([key, label, icon]) => {
@@ -109,12 +108,12 @@ export default function ProductsPage() {
                       <h3 className="font-display text-headline-sm text-primary mb-1 group-hover:text-secondary transition-colors">
                         {product.name}
                       </h3>
-                      <p className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">
+                      <p className="font-body text-body-md text-on-surface-variant line-clamp-3">
                         {product.description || "Limited Edition"}
                       </p>
                     </div>
-                    <p className="font-body text-body-md text-primary">
-                      ${Number(product.price).toFixed(2)}
+                    <p className="font-body text-body-md text-primary whitespace-nowrap shrink-0 pl-4">
+                      {Number(product.price).toFixed(2)} tk
                     </p>
                   </div>
                 </article>

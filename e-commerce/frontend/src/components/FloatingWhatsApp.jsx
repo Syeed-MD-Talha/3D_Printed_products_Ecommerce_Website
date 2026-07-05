@@ -1,5 +1,5 @@
 const WHATSAPP_NUMBER = "8801521569361";
-const DEFAULT_MESSAGE = encodeURIComponent("Hi, I'm interested in buying from AETHERA.");
+const DEFAULT_MESSAGE = encodeURIComponent("Hi, I'm interested in buying from 3D Craft BD.");
 
 export default function FloatingWhatsApp() {
   return (

@@ -24,7 +24,7 @@ export default function AdminLayout({ children, onLogout }) {
             to="/"
             className="font-display text-headline-sm text-primary tracking-tighter uppercase"
           >
-            AETHERA ADMIN
+            3D Craft BD ADMIN
           </Link>
         </div>
         <div className="px-gutter mb-4">
@@ -83,7 +83,7 @@ export default function AdminLayout({ children, onLogout }) {
       <main className="flex-1 flex flex-col min-h-screen w-full max-w-[1200px] mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-margin-desktop">
         <header className="md:hidden flex justify-between items-center w-full mb-8 border-b border-primary pb-4">
           <span className="font-display text-headline-sm text-primary tracking-tighter uppercase">
-            AETHERA ADMIN
+            3D Craft BD ADMIN
           </span>
           <button className="text-primary">
             <span className="material-symbols-outlined">menu</span>

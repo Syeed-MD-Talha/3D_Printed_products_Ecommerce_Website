@@ -8,8 +8,6 @@ import Alert from "./components/Alert";
 import HomePage from "./pages/HomePage";
 import ProductsPage from "./pages/ProductsPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
-import StudioPage from "./pages/StudioPage";
-import ArchivePage from "./pages/ArchivePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import CartPage from "./pages/CartPage";
@@ -100,22 +98,6 @@ function App() {
           element={
             <Layout session={session} onLogout={logout}>
               <ProductDetailPage session={session} />
-            </Layout>
-          }
-        />
-        <Route
-          path="/studio"
-          element={
-            <Layout session={session} onLogout={logout}>
-              <StudioPage />
-            </Layout>
-          }
-        />
-        <Route
-          path="/archive"
-          element={
-            <Layout session={session} onLogout={logout}>
-              <ArchivePage />
             </Layout>
           }
         />
