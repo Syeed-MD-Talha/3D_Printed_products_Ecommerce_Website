@@ -34,6 +34,9 @@ pub async fn update_user(
 
 pub async fn delete_user(pool: &PgPool, actor: User, id: i32) -> AppResult<()> {
     ensure_admin(&actor)?;
+    if actor.id == id {
+        return Err(AppError::forbidden("You cannot delete your own account"));
+    }
     if repository::delete_user(pool, id).await? {
         Ok(())
     } else {

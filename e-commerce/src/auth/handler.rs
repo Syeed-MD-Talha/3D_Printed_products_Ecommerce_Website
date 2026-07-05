@@ -1,15 +1,18 @@
 use crate::auth::{
-    cookies::{build_cookie, clear_cookie, ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE},
-    dto::{AuthResponse, LoginUserInput, RefreshTokenInput, RegisterUserInput},
+    cookies::{ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE, build_cookie, clear_cookie},
+    dto::{
+        AuthResponse, ChangePasswordInput, LoginUserInput, RefreshTokenInput, RegisterUserInput,
+    },
     service,
 };
 use crate::error::AppError;
+use crate::users::model::User;
 use axum::{
-    extract::{State},
+    Router,
+    extract::State,
     http::StatusCode,
     response::{IntoResponse, Json},
     routing::{get, post},
-    Router,
 };
 use axum_extra::extract::cookie::CookieJar;
 use sqlx::PgPool;
@@ -20,6 +23,7 @@ pub fn routes(pool: PgPool) -> Router {
         .route("/auth/login", post(login))
         .route("/auth/logout", post(logout))
         .route("/auth/me", get(current_user))
+        .route("/auth/change-password", post(change_password))
         .route("/auth/refresh", post(refresh_token))
         .with_state(pool)
 }
@@ -60,12 +64,18 @@ async fn current_user(
     State(pool): State<PgPool>,
     jar: CookieJar,
 ) -> Result<Json<crate::users::model::User>, AppError> {
-    let token = jar
-        .get(ACCESS_TOKEN_COOKIE)
-        .map(|cookie| cookie.value().to_string())
-        .ok_or_else(|| AppError::unauthorized("Authentication required"))?;
+    let actor = current_actor(&pool, jar).await?;
+    Ok(Json(actor))
+}
 
-    Ok(Json(service::current_user(&pool, token).await?))
+async fn change_password(
+    State(pool): State<PgPool>,
+    jar: CookieJar,
+    Json(payload): Json<ChangePasswordInput>,
+) -> Result<StatusCode, AppError> {
+    let actor = current_actor(&pool, jar).await?;
+    service::change_password(&pool, &actor, payload).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn refresh_token(
@@ -93,4 +103,13 @@ fn auth_response_with_cookies(
     jar = jar.add(build_cookie(REFRESH_TOKEN_COOKIE, &session.refresh_token));
 
     (jar, Json(AuthResponse { user: session.user }))
+}
+
+async fn current_actor(pool: &PgPool, jar: CookieJar) -> Result<User, AppError> {
+    let token = jar
+        .get(ACCESS_TOKEN_COOKIE)
+        .map(|cookie| cookie.value().to_string())
+        .ok_or_else(|| AppError::unauthorized("Authentication required"))?;
+
+    service::current_user(pool, token).await
 }

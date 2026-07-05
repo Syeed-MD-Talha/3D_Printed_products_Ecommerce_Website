@@ -61,17 +61,13 @@ pub async fn create_admin_user(
     })
 }
 
-pub async fn find_user_by_email(
-    pool: &PgPool,
-    email: &str,
-) -> AppResult<Option<UserAuthRecord>> {
-    let row = sqlx::query(
-        "SELECT id, name, email, role, password_hash FROM users WHERE email = $1",
-    )
-    .bind(email)
-    .fetch_optional(pool)
-    .await
-    .map_err(|_| AppError::internal("Failed to look up user"))?;
+pub async fn find_user_by_email(pool: &PgPool, email: &str) -> AppResult<Option<UserAuthRecord>> {
+    let row =
+        sqlx::query("SELECT id, name, email, role, password_hash FROM users WHERE email = $1")
+            .bind(email)
+            .fetch_optional(pool)
+            .await
+            .map_err(|_| AppError::internal("Failed to look up user"))?;
 
     Ok(row.map(|row| UserAuthRecord {
         id: row.get("id"),
@@ -97,9 +93,7 @@ pub async fn find_user_by_id(pool: &PgPool, user_id: i32) -> AppResult<Option<Us
     }))
 }
 
-pub async fn list_users_with_refresh_tokens(
-    pool: &PgPool,
-) -> AppResult<Vec<RefreshTokenRecord>> {
+pub async fn list_users_with_refresh_tokens(pool: &PgPool) -> AppResult<Vec<RefreshTokenRecord>> {
     let rows = sqlx::query(
         "SELECT id, refresh_token_hash FROM users WHERE refresh_token_hash IS NOT NULL",
     )
@@ -140,6 +134,21 @@ pub async fn clear_refresh_token_hash(pool: &PgPool, refresh_token_hash: &str) -
         .execute(pool)
         .await
         .map_err(|_| AppError::internal("Failed to clear session"))?;
+
+    Ok(())
+}
+
+pub async fn update_password_hash(
+    pool: &PgPool,
+    user_id: i32,
+    password_hash: &str,
+) -> AppResult<()> {
+    sqlx::query("UPDATE users SET password_hash = $1 WHERE id = $2")
+        .bind(password_hash)
+        .bind(user_id)
+        .execute(pool)
+        .await
+        .map_err(|_| AppError::internal("Failed to update password"))?;
 
     Ok(())
 }

@@ -3,12 +3,11 @@ use crate::products::{dto::CreateProductInput, dto::UpdateProductInput, model::P
 use sqlx::{PgPool, Row};
 
 pub async fn list_products(pool: &PgPool) -> AppResult<Vec<Product>> {
-    let rows = sqlx::query(
-        "SELECT id, name, price, description, image_url FROM products ORDER BY id",
-    )
-    .fetch_all(pool)
-    .await
-    .map_err(|_| AppError::internal("Failed to load products from the database"))?;
+    let rows =
+        sqlx::query("SELECT id, name, price, description, image_url FROM products ORDER BY id")
+            .fetch_all(pool)
+            .await
+            .map_err(|_| AppError::internal("Failed to load products from the database"))?;
 
     Ok(rows
         .into_iter()
@@ -44,13 +43,12 @@ pub async fn create_product(pool: &PgPool, payload: CreateProductInput) -> AppRe
 }
 
 pub async fn get_product(pool: &PgPool, id: i32) -> AppResult<Option<Product>> {
-    let row = sqlx::query(
-        "SELECT id, name, price, description, image_url FROM products WHERE id = $1",
-    )
-    .bind(id)
-    .fetch_optional(pool)
-    .await
-    .map_err(|_| AppError::internal("Failed to fetch product from the database"))?;
+    let row =
+        sqlx::query("SELECT id, name, price, description, image_url FROM products WHERE id = $1")
+            .bind(id)
+            .fetch_optional(pool)
+            .await
+            .map_err(|_| AppError::internal("Failed to fetch product from the database"))?;
 
     Ok(row.map(|row| Product {
         id: row.get("id"),

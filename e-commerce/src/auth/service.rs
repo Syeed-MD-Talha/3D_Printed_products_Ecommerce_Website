@@ -1,9 +1,7 @@
 use crate::auth::{
-    dto::{LoginUserInput, RegisterUserInput},
+    dto::{ChangePasswordInput, LoginUserInput, RegisterUserInput},
     model::AuthSession,
-    repository,
-    security,
-    token,
+    repository, security, token,
 };
 use crate::error::{AppError, AppResult};
 use crate::users::model::User;
@@ -66,6 +64,27 @@ pub async fn logout_user(pool: &PgPool, refresh_token: Option<String>) -> AppRes
         let refresh_token_hash = security::hash_refresh_token(&refresh_token)?;
         repository::clear_refresh_token_hash(pool, &refresh_token_hash).await?;
     }
+
+    Ok(())
+}
+
+pub async fn change_password(
+    pool: &PgPool,
+    actor: &User,
+    payload: ChangePasswordInput,
+) -> AppResult<()> {
+    if payload.new_password.trim().is_empty() {
+        return Err(AppError::bad_request("New password cannot be empty"));
+    }
+
+    let record = repository::find_user_by_email(pool, &actor.email)
+        .await?
+        .ok_or_else(|| AppError::unauthorized("User not found"))?;
+
+    security::verify_password(&payload.current_password, &record.password_hash)?;
+
+    let new_hash = security::hash_password(&payload.new_password)?;
+    repository::update_password_hash(pool, actor.id, &new_hash).await?;
 
     Ok(())
 }

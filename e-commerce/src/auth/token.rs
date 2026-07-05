@@ -1,6 +1,6 @@
 use crate::error::{AppError, AppResult};
 use chrono::{Duration, Utc};
-use jsonwebtoken::{decode, encode, Algorithm, DecodingKey, EncodingKey, Header, Validation};
+use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation, decode, encode};
 use serde::{Deserialize, Serialize};
 
 const DEFAULT_JWT_SECRET: &str = "development-secret";
@@ -16,7 +16,11 @@ pub fn create_access_token(user_id: i32) -> AppResult<String> {
     let now = Utc::now();
     let exp = (now + Duration::minutes(15)).timestamp() as usize;
     let iat = now.timestamp() as usize;
-    let claims = Claims { sub: user_id, exp, iat };
+    let claims = Claims {
+        sub: user_id,
+        exp,
+        iat,
+    };
     let secret = std::env::var("JWT_SECRET").unwrap_or_else(|_| DEFAULT_JWT_SECRET.to_string());
 
     encode(

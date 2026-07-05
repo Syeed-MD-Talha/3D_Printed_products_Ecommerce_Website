@@ -1,7 +1,7 @@
 use crate::error::{AppError, AppResult};
 use argon2::{
-    password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier},
     Argon2,
+    password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
 };
 
 pub fn hash_password(password: &str) -> AppResult<String> {

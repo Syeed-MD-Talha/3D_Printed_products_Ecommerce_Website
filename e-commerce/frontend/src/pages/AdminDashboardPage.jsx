@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { request } from "../api";
 
 const PLACEHOLDER_IMAGE = "https://placehold.co/1200x800?text=Product";
@@ -63,10 +64,13 @@ export default function AdminDashboardPage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
         <div className="lg:col-span-12 flex justify-between items-end mb-6 border-b border-primary pb-2">
           <h2 className="font-display text-headline-sm text-primary">Recent Members</h2>
-          <button className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors flex items-center">
+          <Link
+            to="/admin/customers"
+            className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors flex items-center"
+          >
             VIEW ALL{" "}
             <span className="material-symbols-outlined text-[16px] ml-1">arrow_forward</span>
-          </button>
+          </Link>
         </div>
         <div className="lg:col-span-12 overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -109,10 +113,13 @@ export default function AdminDashboardPage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
         <div className="lg:col-span-12 flex justify-between items-end mb-6 border-b border-primary pb-2">
           <h2 className="font-display text-headline-sm text-primary">Inventory Preview</h2>
-          <button className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors flex items-center">
+          <Link
+            to="/admin/inventory"
+            className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors flex items-center"
+          >
             MANAGE{" "}
             <span className="material-symbols-outlined text-[16px] ml-1">arrow_forward</span>
-          </button>
+          </Link>
         </div>
         <div className="lg:col-span-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {products.slice(0, 3).map((product) => (

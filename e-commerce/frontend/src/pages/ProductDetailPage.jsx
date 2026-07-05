@@ -1,23 +1,50 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { request } from "../api";
+import { useCart } from "../context/CartContext";
 
 const PLACEHOLDER_IMAGE = "https://placehold.co/1200x800?text=Product";
 
-export default function ProductDetailPage() {
+export default function ProductDetailPage({ session }) {
   const { id } = useParams();
+  const { addToCart } = useCart();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     setLoading(true);
     setError("");
+    setNotice("");
+    setQuantity(1);
     request(`/products/${id}`)
       .then((data) => setProduct(data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const handleAddToCart = async () => {
+    setNotice("");
+    setError("");
+    if (!session) {
+      setError("Please log in to add items to your bag.");
+      return;
+    }
+    if (!product) return;
+
+    setAdding(true);
+    try {
+      await addToCart(product, quantity);
+      setNotice(`Added ${quantity} × ${product.name} to your bag.`);
+    } catch (err) {
+      setError(err.message || "Failed to add item to bag.");
+    } finally {
+      setAdding(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -80,12 +107,59 @@ export default function ProductDetailPage() {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4">
+          {notice && (
+            <div className="mb-4 p-4 border border-secondary bg-surface-container-low text-secondary font-body text-body-md">
+              {notice}
+            </div>
+          )}
+
+          {!notice && error && (
+            <div className="mb-4 p-4 border border-red-500 bg-red-50 text-red-700 font-body text-body-md">
+              {error}
+              {!session && (
+                <span className="ml-2">
+                  <Link to="/login" className="underline hover:text-primary">
+                    Log in
+                  </Link>
+                </span>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+            <div className="flex items-center border border-outline">
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                className="px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors"
+                aria-label="Decrease quantity"
+              >
+                <span className="material-symbols-outlined text-[16px]">remove</span>
+              </button>
+              <input
+                type="number"
+                min={1}
+                value={quantity}
+                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                className="w-16 text-center font-body text-body-md bg-transparent border-x border-outline py-3 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => q + 1)}
+                className="px-4 py-3 text-on-surface-variant hover:bg-surface-container-low transition-colors"
+                aria-label="Increase quantity"
+              >
+                <span className="material-symbols-outlined text-[16px]">add</span>
+              </button>
+            </div>
+
             <button
               type="button"
-              className="btn-primary"
+              onClick={handleAddToCart}
+              disabled={adding}
+              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Add to Cart
+              {adding ? "Adding..." : "Add to Cart"}
             </button>
             <Link to="/products" className="btn-outline">
               Continue Browsing

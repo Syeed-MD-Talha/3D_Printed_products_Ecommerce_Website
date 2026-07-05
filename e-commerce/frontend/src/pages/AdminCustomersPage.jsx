@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { request } from "../api";
 
-export default function AdminCustomersPage({ setNotice, setError }) {
+export default function AdminCustomersPage({ session, setNotice, setError }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -80,12 +80,18 @@ export default function AdminCustomersPage({ setNotice, setError }) {
                     </span>
                   </td>
                   <td className="py-4 px-4 text-right">
-                    <button
-                      onClick={() => removeUser(user.id)}
-                      className="font-label-sm text-label-sm text-error hover:underline uppercase tracking-widest"
-                    >
-                      Delete
-                    </button>
+                    {user.id === session?.id ? (
+                      <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">
+                        You
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => removeUser(user.id)}
+                        className="font-label-sm text-label-sm text-error hover:underline uppercase tracking-widest"
+                      >
+                        Delete
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))

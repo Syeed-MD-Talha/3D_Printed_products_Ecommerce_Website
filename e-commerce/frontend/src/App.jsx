@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { request } from "./api";
+import { CartProvider } from "./context/CartContext";
 import Layout from "./components/Layout";
 import AdminLayout from "./components/AdminLayout";
 import Alert from "./components/Alert";
@@ -13,10 +14,12 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
+import OrdersPage from "./pages/OrdersPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AdminOrdersPage from "./pages/AdminOrdersPage";
 import AdminInventoryPage from "./pages/AdminInventoryPage";
 import AdminCustomersPage from "./pages/AdminCustomersPage";
+import AdminSettingsPage from "./pages/AdminSettingsPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 function AdminRoute({ sessionLoading, isAdmin, onLogout, children }) {
@@ -69,8 +72,9 @@ function App() {
   const isAdmin = session?.role === "admin";
 
   return (
-    <BrowserRouter>
-      <Alert type="success" message={notice} onClose={() => setNotice("")} />
+    <CartProvider session={session}>
+      <BrowserRouter>
+        <Alert type="success" message={notice} onClose={() => setNotice("")} />
       <Alert type="error" message={error} onClose={() => setError("")} />
 
       <Routes>
@@ -95,7 +99,7 @@ function App() {
           path="/products/:id"
           element={
             <Layout session={session} onLogout={logout}>
-              <ProductDetailPage />
+              <ProductDetailPage session={session} />
             </Layout>
           }
         />
@@ -119,7 +123,7 @@ function App() {
           path="/cart"
           element={
             <Layout session={session} onLogout={logout}>
-              <CartPage />
+              <CartPage session={session} />
             </Layout>
           }
         />
@@ -127,7 +131,15 @@ function App() {
           path="/checkout"
           element={
             <Layout session={session} onLogout={logout}>
-              <CheckoutPage />
+              <CheckoutPage session={session} />
+            </Layout>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <Layout session={session} onLogout={logout}>
+              <OrdersPage session={session} />
             </Layout>
           }
         />
@@ -185,7 +197,15 @@ function App() {
           path="/admin/customers"
           element={
             <AdminRoute sessionLoading={sessionLoading} isAdmin={isAdmin} onLogout={logout}>
-              <AdminCustomersPage setNotice={setNotice} setError={setError} />
+              <AdminCustomersPage session={session} setNotice={setNotice} setError={setError} />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/settings"
+          element={
+            <AdminRoute sessionLoading={sessionLoading} isAdmin={isAdmin} onLogout={logout}>
+              <AdminSettingsPage setNotice={setNotice} setError={setError} />
             </AdminRoute>
           }
         />
@@ -199,7 +219,8 @@ function App() {
           }
         />
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+    </CartProvider>
   );
 }
 

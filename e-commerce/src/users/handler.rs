@@ -1,18 +1,11 @@
-use crate::error::AppError;
 use crate::auth::{cookies::ACCESS_TOKEN_COOKIE, service as auth_service};
+use crate::error::AppError;
 use crate::users::{
     dto::{CreateUserInput, UpdateUserInput},
     model::User,
     service,
 };
-use axum::{
-    extract::State,
-    extract::Path,
-    Router,
-    http::StatusCode,
-    response::Json,
-    routing::get,
-};
+use axum::{Router, extract::Path, extract::State, http::StatusCode, response::Json, routing::get};
 use axum_extra::extract::cookie::CookieJar;
 use sqlx::PgPool;
 

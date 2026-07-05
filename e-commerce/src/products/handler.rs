@@ -6,12 +6,12 @@ use crate::products::{
     service,
 };
 use axum::{
+    Router,
     extract::{DefaultBodyLimit, Path, Query, State},
     handler::Handler,
     http::StatusCode,
     response::Json,
     routing::get,
-    Router,
 };
 use axum_extra::extract::cookie::CookieJar;
 use sqlx::PgPool;
@@ -25,9 +25,8 @@ pub fn routes(pool: PgPool) -> Router {
     Router::new()
         .route(
             "/products",
-            get(list_products).post(
-                create_product.layer(DefaultBodyLimit::max(PRODUCT_BODY_LIMIT)),
-            ),
+            get(list_products)
+                .post(create_product.layer(DefaultBodyLimit::max(PRODUCT_BODY_LIMIT))),
         )
         .route(
             "/products/{id}",
@@ -67,7 +66,9 @@ async fn update_product(
     Json(payload): Json<UpdateProductInput>,
 ) -> Result<Json<Product>, AppError> {
     let actor = current_actor(&pool, jar).await?;
-    Ok(Json(service::update_product(&pool, actor, id, payload).await?))
+    Ok(Json(
+        service::update_product(&pool, actor, id, payload).await?,
+    ))
 }
 
 async fn delete_product(
@@ -80,7 +81,10 @@ async fn delete_product(
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn current_actor(pool: &PgPool, jar: CookieJar) -> Result<crate::users::model::User, AppError> {
+async fn current_actor(
+    pool: &PgPool,
+    jar: CookieJar,
+) -> Result<crate::users::model::User, AppError> {
     let token = jar
         .get(ACCESS_TOKEN_COOKIE)
         .map(|cookie| cookie.value().to_string())

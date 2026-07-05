@@ -5,7 +5,7 @@ use crate::products::{
     repository,
 };
 use crate::users::model::User;
-use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine as _};
+use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 use sqlx::PgPool;
 use uuid::Uuid;
 

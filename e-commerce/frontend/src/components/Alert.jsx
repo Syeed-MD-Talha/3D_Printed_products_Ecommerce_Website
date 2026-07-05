@@ -1,4 +1,16 @@
+import { useEffect } from "react";
+
 export default function Alert({ type, message, onClose }) {
+  useEffect(() => {
+    if (!message || !onClose) return;
+
+    const timer = setTimeout(() => {
+      onClose();
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [message, onClose]);
+
   if (!message) return null;
 
   const styles =

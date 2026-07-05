@@ -9,6 +9,9 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/auth": backendTarget,
+      "/cart": backendTarget,
+      "/checkout": backendTarget,
+      "/orders": backendTarget,
       "/products": backendTarget,
       "/users": backendTarget,
       "/health": backendTarget,

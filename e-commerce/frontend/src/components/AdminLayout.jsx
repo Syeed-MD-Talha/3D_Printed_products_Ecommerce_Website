@@ -59,8 +59,13 @@ export default function AdminLayout({ children, onLogout }) {
         </nav>
         <div className="px-gutter mt-auto pt-8 border-t border-primary">
           <Link
-            to="/"
-            className="flex items-center py-2 text-on-surface-variant hover:text-primary transition-colors duration-300"
+            to="/admin/settings"
+            className={
+              "flex items-center py-2 transition-colors duration-300 " +
+              (location.pathname === "/admin/settings"
+                ? "text-primary font-bold"
+                : "text-on-surface-variant hover:text-primary")
+            }
           >
             <span className="material-symbols-outlined mr-4">settings</span>
             <span className="font-label-lg text-label-lg">Settings</span>

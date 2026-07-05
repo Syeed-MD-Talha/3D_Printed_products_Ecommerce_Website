@@ -1,9 +1,12 @@
 mod auth;
+mod cart;
 mod error;
+mod orders;
+mod payments;
 mod products;
 mod users;
 
-use axum::{routing::get, Router};
+use axum::{Router, routing::get};
 use sqlx::PgPool;
 use tower_http::services::ServeDir;
 
@@ -43,6 +46,9 @@ async fn main() {
         // ServeDir infers Content-Type from the file extension.
         .nest_service("/uploads", ServeDir::new("uploads"))
         .merge(auth::routes(pool.clone()))
+        .merge(cart::routes(pool.clone()))
+        .merge(orders::routes(pool.clone()))
+        .merge(payments::routes(pool.clone()))
         .merge(products::routes(pool.clone()))
         .merge(users::routes(pool.clone()));
 

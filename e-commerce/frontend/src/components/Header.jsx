@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 
 const navLinks = [
   ["/", "Gallery"],
@@ -9,6 +10,7 @@ const navLinks = [
 
 export default function Header({ session, onLogout }) {
   const location = useLocation();
+  const { count } = useCart();
 
   return (
     <header className="w-full sticky top-0 z-50 bg-background border-b border-primary">
@@ -38,6 +40,19 @@ export default function Header({ session, onLogout }) {
               </Link>
             );
           })}
+          {session && session.role !== "admin" && (
+            <Link
+              to="/orders"
+              className={
+                "font-label-lg text-label-lg pb-1 transition-colors duration-300 " +
+                (location.pathname === "/orders"
+                  ? "text-primary border-b border-primary"
+                  : "text-on-surface-variant hover:text-primary")
+              }
+            >
+              Orders
+            </Link>
+          )}
           {session?.role === "admin" && (
             <Link
               to="/admin"
@@ -54,8 +69,13 @@ export default function Header({ session, onLogout }) {
         </div>
 
         <div className="flex gap-4 items-center text-primary">
-          <Link to="/cart" className="hover:text-secondary transition-colors">
+          <Link to="/cart" className="hover:text-secondary transition-colors relative">
             <span className="material-symbols-outlined">shopping_bag</span>
+            {count > 0 && (
+              <span className="absolute -top-2 -right-2 bg-secondary text-on-secondary text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">
+                {count > 99 ? "99+" : count}
+              </span>
+            )}
           </Link>
           {session?.role === "admin" && (
             <Link
